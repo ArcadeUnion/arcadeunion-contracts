@@ -35,11 +35,21 @@ import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol
  *   billion tokens in one block — the thing the vest exists to prevent.
  *
  * STAGE 1 NOTE
- *   In the soft-node stage every licence accrues the same amount per day held:
- *   the pool paid is emission x (counted / 12,000) and it is divided between
- *   those same `counted` licences, so per-licence accrual is emission / 12,000
- *   regardless of how many exist. Licences held by the treasury are excluded by
- *   the engine, so a reserved licence earns nothing until it reaches a holder.
+ *   This contract does not compute anybody's share. It pays what the published
+ *   root says, and the allocation arithmetic lives off-chain in the
+ *   coordinator (`coordinator/src/scoring.js`) — see the TRUST BOUNDARY below.
+ *
+ *   For context only, and NOT as a guarantee this contract enforces: the pool
+ *   paid scales sublinearly with participation, `emission x (counted/12,000)^alpha`
+ *   with alpha below 1, divided between those same `counted` licences. Because
+ *   alpha is not 1, per-licence accrual is NOT constant — it rises as
+ *   participation falls. The ratio is clamped at 1, since the licence cap is
+ *   12,500 against a 12,000 base, so a full network cannot pay out more than
+ *   the emission. Licences held by the treasury are excluded by the engine, so
+ *   a reserved licence earns nothing until it reaches a holder.
+ *
+ *   An earlier revision of this comment described a flat `emission / 12,000`
+ *   per licence. That model is superseded; the figure divides nothing here.
  *
  * TRUST BOUNDARY, STATED PLAINLY
  *   Whoever holds PUBLISHER_ROLE decides what every operator is owed. This

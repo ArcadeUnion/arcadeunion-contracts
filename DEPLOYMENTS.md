@@ -8,9 +8,25 @@ blockchain `2bg411HX8DoPrGJzwcTLGiWSxizcZ5XKSoGwUMfSnndWgiWrMd`. No public RPC y
 | Contract | Address |
 |---|---|
 | `GameTokenFactory` | `0x2b47E2FCfC14616Ce5798Fac01B601e33bbA54d9` |
-| `GameNFTFactory` | `0x1fCE26091F023c86db748DbFDA9Bc7E6fc21EF55` |
+| `GameNFTFactory` | `0xb1EACCf0233Adef6BF796348CF61E093c1F8f0Af` |
 | `GameItemsFactory` | `0x4C6F6A6076f122d8EDF1072FB0184a188dC2D90C` |
 | `ArcadeRegistry` | `0x6e81249d0854fB9EF1564Ac986e2BB8c152EF62A` |
+| `ArcadeMarketplace` | `0xf26e0C8ead8CE58C67405D0A698e90c04CdE25CF` |
+| `ChainFiles` | `0x0Fa9Cd9Ed4922534e19326A4297357E375a4D3F6` |
+
+**`GameNFTFactory` was redeployed on 2026-10-03 and `0x1fCE26091F023c86db748DbFDA9Bc7E6fc21EF55`
+is superseded.** The original `GameNFT` did not implement ERC-2981, so every collection made
+through it would have earned its creator nothing on resale, forever. Zero collections had been
+created, so nothing was stranded by moving. The old factory still exists and still works; it is
+simply no longer what the site, the SDK or the marketplace point at. Fuji's `0x98b8b242…` was
+replaced the same day by `0x42c91b87D53032c08a2BF732597734C559e6B6b5`.
+
+`ArcadeMarketplace` settles in **native ARCU** and was taken through a complete sale on the Fuji
+L1 before mainnet. `ChainFiles` holds the Unfinish'd game wiki — 18 files, 979,183 bytes, across
+52 chunk contracts, for 39.451459425 ARCU — stored as contract code via SSTORE2 and read back
+byte-identical. The Fuji L1 store is `0x6455c26a627378FfeE732eFed20Ca780293f9637`.
+
+See `arcade-network/docs/MAINNET_L1.md` for the full account of this chain.
 
 Factories are permissionless. Registry admin + verifier: **Ledger 1** `0x0c1a9724…`, set in the
 constructor so no hot key ever held it. Registry is empty by design — no demo game. Deployed with
