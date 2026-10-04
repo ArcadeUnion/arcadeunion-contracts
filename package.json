@@ -1,0 +1,33 @@
+{
+  "name": "arcadeunion-contracts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ArcadeUnion $ARCU token and emission controller \u2014 Avalanche C-Chain",
+  "scripts": {
+    "build": "hardhat compile",
+    "test": "hardhat test",
+    "deploy:fuji": "hardhat run scripts/deploy.js --network fuji",
+    "preflight": "hardhat run scripts/preflight.js --network fuji",
+    "demo": "hardhat run scripts/local-demo.js",
+    "grant": "TOKEN=0x1048D02787fB3304B9694C3a9f172549E58e77Bd CONTROLLER=0x3E7a49c1BDf35b19fFf1dB3117B41EB54933fcd2 hardhat run scripts/grant-minter.js --network fuji",
+    "mint": "TOKEN=0x1048D02787fB3304B9694C3a9f172549E58e77Bd CONTROLLER=0x3E7a49c1BDf35b19fFf1dB3117B41EB54933fcd2 hardhat run scripts/mint.js --network fuji",
+    "check": "TOKEN=0x1048D02787fB3304B9694C3a9f172549E58e77Bd CONTROLLER=0x3E7a49c1BDf35b19fFf1dB3117B41EB54933fcd2 hardhat run scripts/verify-deployment.js --network fuji",
+    "state": "TOKEN=0x1048D02787fB3304B9694C3a9f172549E58e77Bd CONTROLLER=0x3E7a49c1BDf35b19fFf1dB3117B41EB54933fcd2 hardhat run scripts/state.js --network fuji",
+    "buy": "hardhat run scripts/buy.js --network fuji",
+    "deploy:sale": "hardhat run scripts/deploy-sale.js --network fuji",
+    "sale": "hardhat run scripts/sale-state.js --network fuji",
+    "canbuy": "hardhat run scripts/can-i-buy.js --network fuji",
+    "bal": "hardhat run scripts/balances.js --network fuji",
+    "buyto": "hardhat run scripts/buy-to.js --network fuji",
+    "burn": "CONTROLLER=0x3E7a49c1BDf35b19fFf1dB3117B41EB54933fcd2 PAST_SALES=0x72A700C2d5C24729B0D00448546d942de22C33ab,0x006bAaC8D3529aAC710523f0dA205eB32a4F1450,0x7655eeA11d77D61b186A9Be2547Fdbc87472217A hardhat run scripts/burn-check.js --network fuji",
+    "deploy:dist": "hardhat run scripts/deploy-distributor.js --network fuji",
+    "claim": "hardhat run scripts/claim.js --network fuji",
+    "dist": "hardhat run scripts/dist-state.js --network fuji"
+  },
+  "devDependencies": {
+    "hardhat": "^2.22.0",
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "@openzeppelin/contracts": "^5.0.2",
+    "dotenv": "^16.4.5"
+  }
+}

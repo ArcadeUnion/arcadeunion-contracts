@@ -1,0 +1,13 @@
+# NEVER commit keys. This file is the only thing standing between a careless
+# `git add -A` and a drained wallet.
+.env
+.env.*
+!.env.example
+*.key
+keystore/
+
+node_modules/
+artifacts/
+cache/
+coverage/
+typechain-types/

@@ -1,0 +1,21 @@
+{
+  "epoch": 1,
+  "root": "0xe964bf1e55311291f46a4c733b7b124e245434ce65fa752cd5fdd86c9432534a",
+  "generatedAt": "2026-09-13T20:17:33.322Z",
+  "rule": "stage1: perLicencePerDay = nodeEmissionPerDay / 12000; treasury-held licences excluded",
+  "days": 30,
+  "emissionPerDayWei": "8219178000000000000000000",
+  "excluded": [
+    "0xF316B7BA2AcFB0B2ae35f7300CF6A8Bd607315c2"
+  ],
+  "totalLocked": "41301369450000000000000000",
+  "totalUnlocked": "0",
+  "entries": [
+    {
+      "account": "0x1b46b9637e2a8fe9383094753cea218ea8c721d3",
+      "locked": "41301369450000000000000000",
+      "unlocked": "0",
+      "proof": []
+    }
+  ]
+}
