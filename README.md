@@ -79,3 +79,5 @@ the trade-offs that were rejected. A few worth starting with:
 MIT. Every contract carries an `SPDX-License-Identifier: MIT` header.
 
 _Published at https://arcadeunion.com/contracts/ — `git clone https://arcadeunion.com/contracts.git`_
+
+<!-- hook liveness check -->
