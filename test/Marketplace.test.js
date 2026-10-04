@@ -172,6 +172,65 @@ describe("memories", () => {
   });
 });
 
+describe("royaltyInfo is consulted once, and distrusted", () => {
+  // Slither flagged royaltyInfo being called twice: once inside _split to size
+  // the royalty, and again in buy() to find the recipient. Two calls can
+  // disagree, and only the first was defended. _split now returns the receiver
+  // from the same call that produced the amount. These pin the behaviour that
+  // the ERC-20 marketplace did not have at all before.
+
+  async function listThirdParty(f, Factory, seller) {
+    const col = await (await ethers.getContractFactory(Factory)).deploy();
+    await col.mint(seller.address);
+    await f.market.connect(f.admin).setCollectionAllowed(await col.getAddress(), true);
+    await col.connect(seller).setApprovalForAll(await f.market.getAddress(), true);
+    const tx = await f.market.connect(seller).list(await col.getAddress(), 1n, ARCU(100));
+    const rc = await tx.wait();
+    const ev = rc.logs.map(l => { try { return f.market.interface.parseLog(l); } catch { return null; } })
+                      .find(e => e && e.name === "Listed");
+    return { col, id: ev.args.id };
+  }
+
+  it("a collection whose royaltyInfo reverts does not brick its own sales", async () => {
+    const f = await setup();
+    const { id } = await listThirdParty(f, "BadRoyaltyNFT", f.bob);
+
+    // Before the fix this reverted: _split called royaltyInfo without a try.
+    const q = await f.market.quote(id);
+    expect(q.royalty).to.equal(0n);
+
+    await f.token.connect(f.carol).approve(await f.market.getAddress(), ARCU(100));
+    await expect(f.market.connect(f.carol).buy(id)).to.not.be.reverted;
+  });
+
+  it("a royalty naming the zero address is ignored rather than paid", async () => {
+    const f = await setup();
+    const { id } = await listThirdParty(f, "ZeroReceiverRoyaltyNFT", f.bob);
+
+    const q = await f.market.quote(id);
+    expect(q.royalty).to.equal(0n);
+    // the seller keeps what the bogus royalty would have taken
+    expect(q.burned + q.royalty + q.platform + q.toSeller).to.equal(ARCU(100));
+
+    await f.token.connect(f.carol).approve(await f.market.getAddress(), ARCU(100));
+    await expect(f.market.connect(f.carol).buy(id)).to.not.be.reverted;
+    expect(await f.token.balanceOf(ethers.ZeroAddress)).to.equal(0n);
+  });
+
+  it("a well-behaved royalty is still paid, to the address it named", async () => {
+    const f = await setup();
+    const tokenId = await forgeTo(f, f.bob);
+    const id = await listAndApprove(f, f.bob, tokenId, ARCU(100));
+
+    const before = await f.token.balanceOf(f.studio.address);
+    await f.token.connect(f.carol).approve(await f.market.getAddress(), ARCU(100));
+    await f.market.connect(f.carol).buy(id);
+
+    // 3% of 100, as configured in setup()
+    expect(await f.token.balanceOf(f.studio.address) - before).to.equal(ARCU(3));
+  });
+});
+
 describe("ArcadeUnionMarketplace", () => {
   it("splits a sale into burn, royalty, platform and seller", async () => {
     const f = await setup({ burnBps: 200, platformBps: 100, royaltyBps: 300 });

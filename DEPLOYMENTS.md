@@ -11,7 +11,7 @@ blockchain `2bg411HX8DoPrGJzwcTLGiWSxizcZ5XKSoGwUMfSnndWgiWrMd`. No public RPC y
 | `GameNFTFactory` | `0xb1EACCf0233Adef6BF796348CF61E093c1F8f0Af` |
 | `GameItemsFactory` | `0x4C6F6A6076f122d8EDF1072FB0184a188dC2D90C` |
 | `ArcadeRegistry` | `0x6e81249d0854fB9EF1564Ac986e2BB8c152EF62A` |
-| `ArcadeMarketplace` | `0xf26e0C8ead8CE58C67405D0A698e90c04CdE25CF` |
+| `ArcadeMarketplace` | `0xC47dC122687FD6879ad0A4F7d1F8Ffb8d3CA64E6` |
 | `ChainFiles` | `0x0Fa9Cd9Ed4922534e19326A4297357E375a4D3F6` |
 
 **`GameNFTFactory` was redeployed on 2026-10-03 and `0x1fCE26091F023c86db748DbFDA9Bc7E6fc21EF55`
@@ -20,6 +20,8 @@ through it would have earned its creator nothing on resale, forever. Zero collec
 created, so nothing was stranded by moving. The old factory still exists and still works; it is
 simply no longer what the site, the SDK or the marketplace point at. Fuji's `0x98b8b242…` was
 replaced the same day by `0x42c91b87D53032c08a2BF732597734C559e6B6b5`.
+
+**`ArcadeMarketplace` was redeployed on 2026-10-04 and `0xf26e0C8ead8CE58C67405D0A698e90c04CdE25CF` is superseded.** Static analysis found `royaltyInfo` being consulted twice per sale — once to size the royalty against the fee cap, once to find the recipient — so the two calls could disagree and only the first was guarded. `_split` now returns the receiver from the same call that produced the amount. Nothing was stranded: `nextListingId` was still 1, so the old contract had never held a listing, a balance or a burn. The old one still exists and still works; it is simply no longer what the site, the SDK or the docs point at. The Fuji L1 marketplace was replaced the same day — `0xCBC8ef08…` superseded by `0xC5c860b6a6DCE412aEabf3643Fc31c896324419E` — and taken through a complete sale afterwards to prove the fixed royalty path on a real chain: a collection created with a 5% ERC-2981 royalty, minted, listed at 10 ARCU, bought by a fresh wallet, with all four shares (0.2 burn / 0.5 royalty / 0.3 platform / 9.0 seller) checked against balances and the contract holding nothing at the end.
 
 `ArcadeMarketplace` settles in **native ARCU** and was taken through a complete sale on the Fuji
 L1 before mainnet. `ChainFiles` holds the Unfinish'd game wiki — 18 files, 979,183 bytes, across

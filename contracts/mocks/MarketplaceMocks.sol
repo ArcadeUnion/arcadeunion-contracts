@@ -55,6 +55,29 @@ contract BadRoyaltyNFT is ERC721 {
     }
 }
 
+/// @dev Claims ERC-2981 and asks for a real royalty, but names address(0) as the
+///      recipient. A marketplace that does not check will try to pay the zero
+///      address, which most ERC-20s reject — bricking every sale of the item.
+contract ZeroReceiverRoyaltyNFT is ERC721 {
+    uint256 private _next = 1;
+
+    constructor() ERC721("Zero Receiver", "ZERO") {}
+
+    function mint(address to) external returns (uint256 id) {
+        id = _next++;
+        _safeMint(to, id);
+    }
+
+    function royaltyInfo(uint256, uint256 price) external pure returns (address, uint256) {
+        return (address(0), price / 10);
+    }
+
+    function supportsInterface(bytes4 iid) public view override returns (bool) {
+        if (iid == 0x2a55205a) return true;      // IERC2981
+        return super.supportsInterface(iid);
+    }
+}
+
 /// @dev Neither ERC-721 nor ERC-1155. Listing it must be refused.
 contract NotACollection {
     function hello() external pure returns (uint256) { return 1; }

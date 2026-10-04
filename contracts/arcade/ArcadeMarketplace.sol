@@ -297,7 +297,7 @@ contract ArcadeMarketplace is AccessControl, ReentrancyGuard {
     {
         Listing memory l = listings[id];
         if (!l.active) revert NotListed();
-        (burned, royalty, platform, toSeller) = _split(l.collection, l.tokenId, l.price);
+        (burned, royalty, platform, toSeller, ) = _split(l.collection, l.tokenId, l.price);
         price = l.price;
     }
 
@@ -319,8 +319,13 @@ contract ArcadeMarketplace is AccessControl, ReentrancyGuard {
         if (l.kind == Kind.ERC721) _requireOwns721(l.collection, l.tokenId, seller);
         else _requireOwns1155(l.collection, l.tokenId, l.amount, seller);
 
-        (uint256 burned, uint256 royalty, uint256 platform, uint256 toSeller) =
-            _split(l.collection, l.tokenId, l.price);
+        (
+            uint256 burned,
+            uint256 royalty,
+            uint256 platform,
+            uint256 toSeller,
+            address royaltyReceiver
+        ) = _split(l.collection, l.tokenId, l.price);
 
         l.active = false;
 
@@ -338,10 +343,7 @@ contract ArcadeMarketplace is AccessControl, ReentrancyGuard {
             totalBurned += burned;
             _pay(DEAD, burned);
         }
-        if (royalty > 0) {
-            (address receiver, ) = IERC2981(l.collection).royaltyInfo(l.tokenId, l.price);
-            _pay(receiver, royalty);
-        }
+        if (royalty > 0) _pay(royaltyReceiver, royalty);
         if (platform > 0) _pay(platformRecipient, platform);
         _pay(seller, toSeller);
 
@@ -378,7 +380,13 @@ contract ArcadeMarketplace is AccessControl, ReentrancyGuard {
 
     function _split(address collection, uint256 tokenId, uint256 price)
         private view
-        returns (uint256 burned, uint256 royalty, uint256 platform, uint256 toSeller)
+        returns (
+            uint256 burned,
+            uint256 royalty,
+            uint256 platform,
+            uint256 toSeller,
+            address royaltyReceiver
+        )
     {
         burned = (price * burnBps) / BPS;
         platform = (price * platformBps) / BPS;
@@ -394,6 +402,10 @@ contract ArcadeMarketplace is AccessControl, ReentrancyGuard {
                 if (r != address(0) && burned + platform < room) {
                     uint256 allowed = room - burned - platform;
                     royalty = amount > allowed ? allowed : amount;
+                    // Taken from the SAME call that produced `amount`. Asking a
+                    // second time would let a collection answer differently and
+                    // be paid at an address this cap was never checked against.
+                    royaltyReceiver = r;
                 }
             } catch {
                 royalty = 0;

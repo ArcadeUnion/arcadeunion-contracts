@@ -16,7 +16,7 @@ been security audited yet.**
 | `GameNFTFactory` | Arcade Union Network (L1) | `0xb1EACCf0233Adef6BF796348CF61E093c1F8f0Af` |
 | `GameItemsFactory` | Arcade Union Network (L1) | `0x4C6F6A6076f122d8EDF1072FB0184a188dC2D90C` |
 | `ArcadeRegistry` | Arcade Union Network (L1) | `0x6e81249d0854fB9EF1564Ac986e2BB8c152EF62A` |
-| `ArcadeMarketplace` | Arcade Union Network (L1) | `0xf26e0C8ead8CE58C67405D0A698e90c04CdE25CF` |
+| `ArcadeMarketplace` | Arcade Union Network (L1) | `0xC47dC122687FD6879ad0A4F7d1F8Ffb8d3CA64E6` |
 | `ChainFiles` | Arcade Union Network (L1) | `0x0Fa9Cd9Ed4922534e19326A4297357E375a4D3F6` |
 
 **Arcade Union Network** is a sovereign Avalanche L1 — `subnet-evm`, chain ID 242424,

@@ -22,7 +22,8 @@
     "burn": "CONTROLLER=0x3E7a49c1BDf35b19fFf1dB3117B41EB54933fcd2 PAST_SALES=0x72A700C2d5C24729B0D00448546d942de22C33ab,0x006bAaC8D3529aAC710523f0dA205eB32a4F1450,0x7655eeA11d77D61b186A9Be2547Fdbc87472217A hardhat run scripts/burn-check.js --network fuji",
     "deploy:dist": "hardhat run scripts/deploy-distributor.js --network fuji",
     "claim": "hardhat run scripts/claim.js --network fuji",
-    "dist": "hardhat run scripts/dist-state.js --network fuji"
+    "dist": "hardhat run scripts/dist-state.js --network fuji",
+    "audit:static": "bash scripts/static-audit.sh"
   },
   "devDependencies": {
     "hardhat": "^2.22.0",

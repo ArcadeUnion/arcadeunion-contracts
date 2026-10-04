@@ -176,7 +176,7 @@ contract ArcadeUnionMarketplace is AccessControl, ReentrancyGuard {
     {
         Listing storage l = listings[id];
         if (!l.active) revert NotListed();
-        return _split(l.collection, l.tokenId, l.price);
+        (burned, royalty, platform, toSeller, ) = _split(l.collection, l.tokenId, l.price);
     }
 
     function buy(uint256 id) external nonReentrant {
@@ -186,8 +186,13 @@ contract ArcadeUnionMarketplace is AccessControl, ReentrancyGuard {
         // The seller may have sold or transferred it elsewhere since listing.
         if (IERC721(l.collection).ownerOf(l.tokenId) != l.seller) revert NotOwner();
 
-        (uint256 burned, uint256 royalty, uint256 platform, uint256 toSeller) =
-            _split(l.collection, l.tokenId, l.price);
+        (
+            uint256 burned,
+            uint256 royalty,
+            uint256 platform,
+            uint256 toSeller,
+            address royaltyReceiver
+        ) = _split(l.collection, l.tokenId, l.price);
 
         l.active = false;
         IERC20 pay = l.payToken;
@@ -196,10 +201,7 @@ contract ArcadeUnionMarketplace is AccessControl, ReentrancyGuard {
         pay.safeTransferFrom(msg.sender, address(this), l.price);
 
         if (burned > 0) _burn(pay, burned);
-        if (royalty > 0) {
-            (address receiver, ) = IERC2981(l.collection).royaltyInfo(l.tokenId, l.price);
-            pay.safeTransfer(receiver, royalty);
-        }
+        if (royalty > 0) pay.safeTransfer(royaltyReceiver, royalty);
         if (platform > 0) pay.safeTransfer(platformRecipient, platform);
         pay.safeTransfer(l.seller, toSeller);
 
@@ -212,19 +214,32 @@ contract ArcadeUnionMarketplace is AccessControl, ReentrancyGuard {
 
     function _split(address collection, uint256 tokenId, uint256 price)
         private view
-        returns (uint256 burned, uint256 royalty, uint256 platform, uint256 toSeller)
+        returns (
+            uint256 burned,
+            uint256 royalty,
+            uint256 platform,
+            uint256 toSeller,
+            address royaltyReceiver
+        )
     {
         burned = (price * burnBps) / BPS;
         platform = (price * platformBps) / BPS;
 
         // The collection sets its own royalty. Trust it only as far as the cap
         // allows: a collection asking for 90% would otherwise strip the seller.
+        //  `try` rather than a bare call: a collection whose royaltyInfo reverts
+        //  must not make every sale of its items impossible. Matches the native
+        //  sibling, which had this guard while this one did not.
         if (IERC165(collection).supportsInterface(type(IERC2981).interfaceId)) {
-            (, uint256 amount) = IERC2981(collection).royaltyInfo(tokenId, price);
-            uint256 room = (price * MAX_TOTAL_FEE_BPS) / BPS;
-            if (burned + platform < room) {
-                uint256 allowed = room - burned - platform;
-                royalty = amount > allowed ? allowed : amount;
+            try IERC2981(collection).royaltyInfo(tokenId, price) returns (address r, uint256 amount) {
+                uint256 room = (price * MAX_TOTAL_FEE_BPS) / BPS;
+                if (r != address(0) && burned + platform < room) {
+                    uint256 allowed = room - burned - platform;
+                    royalty = amount > allowed ? allowed : amount;
+                    royaltyReceiver = r;
+                }
+            } catch {
+                royalty = 0;
             }
         }
         toSeller = price - burned - royalty - platform;
