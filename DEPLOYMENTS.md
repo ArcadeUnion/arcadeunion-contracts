@@ -30,6 +30,40 @@ byte-identical. The Fuji L1 store is `0x6455c26a627378FfeE732eFed20Ca780293f9637
 
 See `arcade-network/docs/MAINNET_L1.md` for the full account of this chain.
 
+### The coordinator indexes ONE chain, and it is currently MAINNET
+
+`data/config.json` on the server has a single `l1Market` block, so the marketplace index,
+the item metadata endpoint and `/market/listings` all follow whichever chain it names.
+**On 2026-10-04 it was pointed at the Fuji L1 for a test, then back to mainnet** once the
+Unfinish'd land plots were minted there for real.
+
+**The Unfinish'd Land**, `0x1F97A186fbcF274460DE6504A9A04573303a71Df` — ten Saltmarch
+parcels, tokens 1-10, listings 1-10 at 100 ARCU each, settled in native ARCU. Made through
+the permissionless `GameNFTFactory`, so no admin call and no Ledger was needed. The deed
+ids in the game's `land_deeds.gd` ride in marketplace metadata only; the on-chain deed
+path is GameItems and is still to come.
+
+Its previous value was pointed at the **superseded** marketplace. To put it back on
+mainnet, use these — note the address, which is the redeployed one:
+
+```json
+"l1Market": {
+  "rpcUrl": "http://127.0.0.1:9670/ext/bc/2bg411HX8DoPrGJzwcTLGiWSxizcZ5XKSoGwUMfSnndWgiWrMd/rpc",
+  "genesis": "0xdd9eb53913470e7c6d0e728806a3e800ad961123027eaa3e16069259b3fb7962",
+  "address": "0xC47dC122687FD6879ad0A4F7d1F8Ffb8d3CA64E6",
+  "nftFactory": "0xb1EACCf0233Adef6BF796348CF61E093c1F8f0Af",
+  "itemsFactory": "0x4C6F6A6076f122d8EDF1072FB0184a188dC2D90C",
+  "fromBlock": 0, "confirmations": 0
+}
+```
+
+Switching chains means clearing the cursors as well, or the index resumes at a block
+number that means nothing on the other chain:
+
+```sql
+DELETE FROM index_cursor WHERE name IN ('l1market','factories');
+```
+
 Factories are permissionless. Registry admin + verifier: **Ledger 1** `0x0c1a9724…`, set in the
 constructor so no hot key ever held it. Registry is empty by design — no demo game. Deployed with
 `scripts/deploy-arcade-mainnet.js` for 1.27 ARCU from a disposable key

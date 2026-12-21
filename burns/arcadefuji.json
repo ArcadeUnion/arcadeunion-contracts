@@ -1,0 +1,25 @@
+{
+  "network": "arcadefuji",
+  "fromBlock": 133,
+  "burns": [
+    {
+      "at": "2026-10-04T22:00:38.911Z",
+      "amount": "104000000000000000000",
+      "amountArcu": "104.0",
+      "tx": "0xf98ff0445f7f9d7285115cd47713c08fc772597c993ef0e3c401de6ff8460a4f",
+      "block": 132,
+      "sales": [
+        {
+          "listing": "1",
+          "toSeller": "9000000000000000000",
+          "block": 107
+        },
+        {
+          "listing": "2",
+          "toSeller": "95000000000000000000",
+          "block": 131
+        }
+      ]
+    }
+  ]
+}

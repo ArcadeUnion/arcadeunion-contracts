@@ -58,12 +58,27 @@ describe("Marketplace page ABI", function () {
     }
   });
 
-  it("the address the page reads is the one recorded for mainnet", function () {
+  /**
+   * Pull a top-level binding's literal out of the page source.
+   *
+   * These two checks were silently red from the day the page became
+   * chain-aware: they matched `const NAME = "0x…"`, the page changed those to
+   * `let` so adoptChain() could reassign them, the match returned null and the
+   * test died on `null[1]` rather than on anything it was asking about. Hence
+   * both keywords, and an error that names the binding when it is not there at
+   * all — a test that cannot find what it is checking must say so, not throw.
+   */
+  function binding(name, pattern) {
+    const m = src.match(new RegExp(`(?:const|let) ${name} = "(${pattern})"`));
+    expect(m, `marketplace.js has no top-level ${name} to check`).to.not.equal(null);
+    return m[1];
+  }
+
+  it("the address the page falls back to is the one recorded for mainnet", function () {
     const sdk = fs.readFileSync(
       path.join(__dirname, "../../arcade-network/sdk/arcadeunion.js"), "utf8");
-    const pageAddr = src.match(/const MARKET = "(0x[0-9a-fA-F]{40})"/)[1];
     expect(sdk, "SDK does not carry the page's marketplace address")
-      .to.contain(pageAddr);
+      .to.contain(binding("MARKET", "0x[0-9a-fA-F]{40}"));
   });
 
   it("the page's genesis hash is the mainnet one, so it cannot render Fuji's numbers", function () {
@@ -71,9 +86,29 @@ describe("Marketplace page ABI", function () {
     // this hash is the page's only defence against rendering the testnet's
     // listings as if they were real.
     const { GENESIS } = require("../scripts/assert-chain");
-    const pageGenesis = src.match(/const GENESIS = "(0x[0-9a-f]{64})"/)[1];
+    const pageGenesis = binding("GENESIS", "0x[0-9a-f]{64}");
     expect(pageGenesis).to.equal(GENESIS.arcademainnet);
     expect(pageGenesis).to.not.equal(GENESIS.arcadefuji);
+  });
+
+  /**
+   * The defaults above are only half the story now. adoptChain() will move the
+   * page onto whichever chain the index reports, so the CHAINS table decides
+   * what it is WILLING to move to — and an entry pointing the mainnet genesis
+   * at a testnet RPC would render Fuji's listings under mainnet's name without
+   * either binding above changing.
+   */
+  it("maps each genesis in its chain table to the matching chain's RPC", function () {
+    const { GENESIS } = require("../scripts/assert-chain");
+    const table = src.slice(src.indexOf("const CHAINS = {"));
+    for (const [network, hash] of Object.entries(GENESIS)) {
+      const entry = table.match(
+        new RegExp(`"${hash}":\\s*\\{\\s*rpc:\\s*"([^"]+)"`, "i"));
+      if (!entry) continue;                       // not every chain need be listed
+      const host = entry[1];
+      const isMain = network === "arcademainnet";
+      expect(host.includes("mainnet."), `${network} -> ${host}`).to.equal(isMain);
+    }
   });
 
   /**
